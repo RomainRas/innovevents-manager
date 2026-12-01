@@ -7,7 +7,7 @@ RUN npm ci --no-audit --no-fund
 COPY mobile/ ./
 RUN npm run build
 
-FROM caddy:2.10-alpine
+FROM caddy:2.11-alpine
 COPY docker/mobile/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/dist /srv/mobile
 EXPOSE 8080
