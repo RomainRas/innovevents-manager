@@ -1,6 +1,6 @@
 # Application mobile (PWA) : compilation Vue, puis service des fichiers statiques par un Caddy interne (port 8080).
 # Le Caddy public relaie /mobile/* vers ce conteneur : même origine que l'API, HTTPS assuré en façade.
-FROM node:24-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 AS build
+FROM node:25-bookworm-slim@sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370 AS build
 WORKDIR /app
 COPY mobile/package.json mobile/package-lock.json ./
 RUN npm ci --no-audit --no-fund
