@@ -73,13 +73,18 @@ services:
       dockerfile: docker/mobile/Dockerfile
     image: innovevents-mobile:prod
     restart: unless-stopped
-  # Seul service exposé : HTTPS (Let's Encrypt), site Vue compilé, relais vers l'API et l'application mobile.
+  # Site Vue compilé, relais vers l'API et l'application mobile. Aucun port publié : le proxy
+  # commun du VPS (/opt/edge) reçoit le trafic, assure le HTTPS et joint ce conteneur par le
+  # réseau « edge » sous le nom innovevents-web.
   caddy:
     build:
       context: .
       dockerfile: docker/caddy/Dockerfile
     image: innovevents-caddy:prod
-    ports: ["80:80", "443:443", "443:443/udp"]
+    networks:
+      default: {}
+      edge:
+        aliases: [innovevents-web]
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN}
     volumes:
@@ -89,6 +94,10 @@ services:
       api: {condition: service_started}
       mobile: {condition: service_started}
     restart: unless-stopped
+networks:
+  edge:
+    external: true
+    name: edge
 volumes:
   app_state:
   mailpit_data:

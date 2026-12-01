@@ -1,6 +1,15 @@
-# Serveur web de production : HTTPS automatique (Let's Encrypt), fichiers Vue compilés et API PHP-FPM.
-# Certificat Let's Encrypt obtenu automatiquement, sans adresse e-mail transmise.
-{$SITE_DOMAIN} {
+# Serveur web de production : fichiers Vue compilés et API PHP-FPM.
+# Le HTTPS (Let's Encrypt) est assuré par le proxy commun du VPS (/opt/edge), qui transmet
+# les requêtes en HTTP sur le réseau Docker « edge ». Ce Caddy n'écoute donc qu'en HTTP.
+{
+	servers {
+		# Adresse réelle du visiteur : on fait confiance à l'en-tête du proxy commun (réseau privé Docker).
+		trusted_proxies static private_ranges
+		client_ip_headers X-Forwarded-For
+	}
+}
+
+http://{$SITE_DOMAIN} {
 	encode zstd gzip
 
 	header {
@@ -25,6 +34,9 @@
 			transport fastcgi {
 				root /app/public
 				split .php
+				# Adresse réelle du visiteur (limitation des tentatives de connexion), pas celle du proxy.
+				env REMOTE_ADDR {client_ip}
+				env HTTPS on
 			}
 		}
 	}
