@@ -11,7 +11,7 @@
     "node": ">=24 <25"
   },
   "dependencies": {
-    "vue": "3.5.45"
+    "vue": "3.5.47"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "6.0.10",
